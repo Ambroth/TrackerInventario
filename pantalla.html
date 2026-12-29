@@ -1,0 +1,51 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tracker de inventario</title><style>
+:root{--f:#f6f7f5;--p:#fff;--t:#1e2723;--s:#5d6963;--l:#dce1dd;--a:#175c4c;--r:#a92d22;--rb:#fbeae7;--y:#7a5200;--yb:#fdf3d8}
+*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+header,main{max-width:1240px;margin:auto;padding:16px 20px}header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 8px}.s{color:var(--s);font-size:13px}
+.c{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{font-size:13px;color:var(--s)}label input:not([type=checkbox]){display:block}
+input,button{font:inherit;padding:7px 10px;border:1px solid var(--l);border-radius:6px;background:var(--p);color:var(--t)}button{cursor:pointer}button:hover{border-color:var(--a)}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.av{padding:9px 12px;border-radius:6px;margin-bottom:12px;background:var(--yb);color:var(--y)}.av.e{background:var(--rb);color:var(--r)}
+section{background:var(--p);border:1px solid var(--l);border-radius:8px;padding:14px;margin-bottom:16px}.sc{overflow:auto;max-height:62vh}
+table{border-collapse:collapse;width:100%}th{position:sticky;top:0;background:var(--p);text-align:left;font-size:13px;color:var(--s);font-weight:600}
+th,td{padding:7px 10px;border-bottom:1px solid var(--l);white-space:nowrap}.n{text-align:right;font-variant-numeric:tabular-nums}
+#ta tbody tr{cursor:pointer}#ta tbody tr:hover{background:var(--f)}.neg{color:var(--r);font-weight:600}.ta{color:var(--y)}
+#al td:last-child{white-space:normal}[hidden]{display:none!important}.sin2 .d2{display:none}.g td{color:var(--s)}
+</style></head><body>
+<header><div><h1 id="nom">Tracker de inventario</h1><div class="s">Solo consulta · <span id="est">Cargando…</span></div></div>
+<div class="c"><label>Fecha<input type="date" id="fe"></label><label>Buscar artículo<input id="bu" placeholder="Clave o nombre"></label>
+<label><input type="checkbox" id="to"> Incluir sin movimiento en 60 días</label><button id="ac">Actualizar ahora</button></div></header>
+<main><div id="er" class="av e" hidden></div>
+<div class="av" id="a2" role="status"></div>
+<section><h2>Avisos por revisar (<span id="na">0</span>)</h2><div class="sc" style="max-height:230px"><table id="al"><tbody></tbody></table></div></section>
+<section id="de" hidden><div class="c" style="justify-content:space-between"><h2 id="dt" tabindex="-1"></h2><button id="ce">Cerrar</button></div>
+<div class="sc"><table><thead><tr><th>Hora de captura</th><th>Sistema</th><th>Tipo</th><th>Documento</th><th>Cliente</th><th>Usuario</th><th class="n">Cantidad</th><th class="n">Existencia estimada</th><th>Visto por el tracker</th></tr></thead><tbody id="dm"></tbody></table></div></section>
+<section><h2>Existencias (<span id="nr">0</span>)</h2><div class="sc"><table id="ta"><thead><tr><th>Clave</th><th>Artículo</th><th class="n">Inicio del día</th><th class="n">Entradas</th><th class="n">Salidas</th><th class="n">Existencia SAIT 1</th><th class="n d2">Venta SAIT 2</th><th class="n d2">Nota global</th><th class="n d2">Pendiente</th><th class="n d2">Existencia estimada</th><th>Último movimiento</th></tr></thead><tbody></tbody></table></div></section>
+</main><script>
+const $=i=>document.getElementById(i),e=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=new Intl.NumberFormat('es-MX',{maximumFractionDigits:3}),n=x=>nf.format(x);
+const fd=x=>x&&x.length>=8?x.slice(6,8)+'/'+x.slice(4,6)+'/'+x.slice(0,4):'',fh=x=>x&&x.length>=12?fd(x)+' '+x.slice(8,10)+':'+x.slice(10,12):fd(x);
+const hoy=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+let D=null,sel=null,auto=true,ped=0;$('fe').value=hoy();
+function pinta(){if(!D)return;const b=$('bu').value.trim().toLowerCase(),lim=new Date($('fe').value+'T12:00');lim.setDate(lim.getDate()-60);
+ const L=lim.toISOString().slice(0,10).replaceAll('-','');
+ const r=D.articulos.filter(a=>(b?(a.numart+' '+a.descr).toLowerCase().includes(b):($('to').checked||a.ultimo>=L)));
+ $('nr').textContent=r.length;$('ta').tBodies[0].innerHTML=r.map(a=>`<tr tabindex="0" data-a="${e(a.numart)}"><td>${e(a.numart)}</td><td>${e(a.descr)}</td><td class="n">${n(a.inicio)}</td><td class="n">${n(a.entradas)}</td><td class="n">${n(a.salidas)}</td><td class="n ${a.final<0?'neg':''}">${n(a.final)}</td><td class="n d2">${n(a.venta2||0)}</td><td class="n d2">${n(a.nota||0)}</td><td class="n d2 ${a.pend?'ta':''}">${n(a.pend||0)}</td><td class="n d2 ${a.est<0?'neg':''}"><b>${n(a.est??a.final)}</b></td><td>${fd(a.ultimo)}</td></tr>`).join('');
+ $('na').textContent=D.alertas.length;$('al').tBodies[0].innerHTML=D.alertas.map(a=>`<tr><td><b>${e(a.tipo)}</b></td><td>${e(a.numart)} ${e(a.descr)}</td><td>${e(a.detalle)}</td></tr>`).join('')||'<tr><td>Sin avisos para esta fecha.</td></tr>';}
+async function trae(){const m=++ped;if(auto)$('fe').value=hoy();if(!$('fe').value)return;try{const r=await fetch('/api/datos?fecha='+$('fe').value);const j=await r.json();if(m!==ped)return;if(!r.ok)throw Error(j.error);D=j;const s=D.estado;
+ $('nom').textContent='Inventario · '+s.nombre;$('est').textContent=s.ultima?`Última lectura: ${s.ultima} · ${s.ms} ms · cada ${s.intervalo} s`:'Haciendo la carga inicial…';
+ const t=D.estado2,u=D.resumen2,a2=$('a2');document.body.classList.toggle('sin2',!t);
+ a2.className='av'+(t&&t.error?' e':'');a2.textContent=!t?'SAIT 2 no está conectado. La existencia real puede ser menor.':t.error?`SAIT 2 sin lectura. Última correcta: ${t.ultima||'ninguna'}. La existencia estimada está incompleta. ${t.error}`:!t.ultima?'SAIT 2 está haciendo su carga inicial. La existencia estimada está incompleta.':`SAIT 2 leído: ${t.ultima}. Vendió ${n(u.venta)} pz en esta fecha; `+(u.hay_nota?`la nota global descargó ${n(u.nota)}.`:'todavía no hay nota global.')+(u.dias.length?` Días anteriores sin nota: ${u.dias.map(fd).join(', ')}.`:'');
+ $('er').hidden=!s.error;$('er').textContent=s.error?`SAIT 1 sin lectura. Última correcta: ${s.ultima||'ninguna'}. ${s.error}`:'';pinta();if(sel)det(false)}
+ catch(x){if(m!==ped)return;$('er').hidden=false;$('er').textContent='La pantalla no recibe datos del tracker. Revisa que siga abierto. '+x.message}}
+async function det(foco=true){const s=sel,r=await fetch(`/api/movimientos?numart=${encodeURIComponent(s)}&fecha=${$('fe').value}`),j=await r.json();if(s!==sel||!r.ok)return;
+ const a=D.articulos.find(x=>x.numart===s);$('dt').textContent=`${s} ${a?a.descr:''}: flujo del ${fd($('fe').value.replaceAll('-',''))}`;$('de').hidden=false;
+ $('dm').innerHTML=`<tr><td colspan="7">Inicio del día</td><td class="n">${n(j.inicio)}</td><td></td></tr>`+j.filas.map(m=>`<tr class="${m.global?'g':''}"><td class="${m.tarde?'ta':''}">${fh(m.fechahora)}${m.tarde?' (después)':''}</td><td>${m.sis}</td><td>${e(m.tipodoc)}${m.global?' global, ya restada en SAIT 2':''}</td><td>${e(m.numdoc)}</td><td>${e(m.numcli)}</td><td>${e(m.numuser)}</td><td class="n">${n(m.cant)}</td><td class="n ${m.saldo<0?'neg':''}">${n(m.saldo)}</td><td>${e(m.visto||'Carga inicial')}</td></tr>`).join('');
+ if(foco){$('de').scrollIntoView({block:'start'});$('dt').focus({preventScroll:true})}}
+const ab=v=>{const t=v.target.closest('tr[data-a]');if(t){sel=t.dataset.a;det()}};$('ta').onclick=ab;$('ta').onkeydown=v=>{if(v.key==='Enter')ab(v)};
+$('ce').onclick=()=>{sel=null;$('de').hidden=true};$('bu').oninput=pinta;$('to').onchange=pinta;$('fe').onchange=()=>{auto=$('fe').value===hoy();trae()};
+$('ac').onclick=async()=>{$('ac').disabled=true;try{await fetch('/api/actualizar',{method:'POST',headers:{'X-Tracker':'1'}})}catch{}setTimeout(()=>{trae();$('ac').disabled=false},11000)};
+trae();setInterval(trae,15000);
+</script></body></html>

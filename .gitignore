@@ -1,0 +1,28 @@
+# Configuracion local: contiene rutas de la red y usuarios
+config.ini
+config.ini.bak
+
+# Datos del negocio: nunca deben subirse
+datos*/
+*.dbf
+*.DBF
+*.fpt
+*.FPT
+*.cdx
+*.CDX
+*.db
+*.db-wal
+*.db-shm
+*.csv
+*.xlsx
+*.xls
+*.TXT
+*.zip
+
+# Demostracion generada
+demo/sait1/
+demo/sait2/
+
+# Python
+__pycache__/
+*.pyc
